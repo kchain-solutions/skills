@@ -1,6 +1,6 @@
 ---
 name: develop-feature
-description: "Develop a feature end to end from a prompt and optional attachments (.md, .pdf, .excalidraw, .docx, .xlsx) with four agents. A test planner first defines deterministic unit, integration and end-to-end tests and static checks, consistent with the requirements and the repository. Then a loop runs until every verdict passes: a developer implements against that plan and commits, the test planner verifies the tests, a requirements reviewer checks the result against what was asked, and a quality reviewer checks code quality, maintainability, security, scalability, performance and readability. Commits are compact, with no co-author or agent signature. It closes with a technical recap in the user's language. Use it whenever the user asks to develop, implement or build a feature, a user story or a specified change, in any language (\"sviluppa questa feature\"), above all when requirement documents, spreadsheets or diagrams are attached. Not for one-line fixes, pure refactors, questions or reviews of existing code."
+description: "Develop a feature end to end from a prompt and optional attachments (.md, .pdf, .excalidraw, .docx, .xlsx) with four agents. A test planner first defines deterministic unit, integration and end-to-end tests and static checks, consistent with the requirements and the repository. Then a loop runs until every verdict passes: a developer implements against that plan and commits, the test planner verifies the tests, a requirements reviewer checks the result against what was asked, and a quality reviewer checks code quality, maintainability, security, scalability, performance and readability. Commits are compact, with no co-author or agent signature. Each run works in a Git worktree of its own, merges the finished feature into develop in the main checkout and closes with a technical recap in the user's language. Use it whenever the user asks to develop, implement or build a feature, a user story or a specified change, in any language (\"sviluppa questa feature\"), above all when requirement documents, spreadsheets or diagrams are attached. Not for one-line fixes, pure refactors, questions or reviews of existing code."
 argument-hint: "[feature description] [attachment paths...]"
 ---
 
@@ -96,10 +96,10 @@ When the sources contradict each other, or a missing decision would change the a
 
 ## 3. Prepare the worktree
 
-Other runs of this skill, and other agents, may be working on the same repository at the same time. Each run therefore develops its feature on its own branch, in a Git worktree of its own, and leaves the checkout it was launched from as it found it. Switching the branch of that checkout would change the files under whoever works in it, and its uncommitted changes may be another agent's work in progress.
+Other runs of this skill, and other agents, may be working on the same repository at the same time. Each run therefore develops its feature on its own branch, in a Git worktree of its own, and leaves the checkout it was launched from as it found it. The only change it makes outside its worktree is the final merge into `develop` in the main checkout, under the rules of section 8. Switching the branch of that checkout would change the files under whoever works in it, and its uncommitted changes may be another agent's work in progress.
 
 1. Read the repository's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and find the commit convention, the commands that set up a fresh checkout (dependencies, generated files, local configuration) and the check commands (tests, lint, types, build). Write them in the brief.
-2. Leave the launch checkout as it is. Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes are not part of the feature, which starts from `develop` as committed.
+2. Leave the launch checkout as it is. Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes are not part of the feature, which starts from `develop` as committed. The merge of section 8 is the one exception.
 3. Find `develop`. Every repository follows Gitflow, so the feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch, as Gitflow initialization does (`git branch develop <default branch>`), and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is. If another run created `develop` in the meantime, use that one. Never develop directly on `develop`, on the default branch or on a release branch.
 4. Create the worktree and the feature branch with one command, run from the launch checkout:
 
@@ -115,7 +115,7 @@ Other runs of this skill, and other agents, may be working on the same repositor
    - A check that still cannot run goes into the baseline as not run, with the reason.
 6. Record the base commit (`git -C <worktree path> rev-parse HEAD`). The reviewers examine `<base>..HEAD`.
 
-From here on everything happens in the worktree: the baseline of the test plan, the development, the test verification, the reviews and the final checks. Run your commands there, and give every agent the worktree path, never the path of the launch checkout. The worktree path also identifies the run when it allocates shared resources.
+From here on, until the merge of section 8, everything happens in the worktree: the baseline of the test plan, the development, the test verification, the reviews and the final checks. Run your commands there, and give every agent the worktree path, never the path of the launch checkout. The worktree path also identifies the run when it allocates shared resources.
 
 If the directory is not a Git repository, tell the user and ask whether to initialize one.
 
@@ -189,11 +189,11 @@ The developer commits as it works, by the rules in `agents/developer.md`. In sho
 - the configured Git identity, with hooks and signing left on,
 - review fixes as new commits, so the history shows what the review changed.
 
-Do not push, merge, tag or open a pull request unless the user's request or the repository's instructions say that you do. Otherwise leave the branch as it is and say so in the recap. A merge into `develop` changes the checkout where `develop` is checked out, often the launch checkout: even when the merge is requested, do not make it there without the user's agreement, because that checkout may hold another agent's work.
+Do not push, tag or open a pull request unless the user's request or the repository's instructions say that you do, and say in the recap what was not published. The run does merge the finished feature into `develop`, as section 8 describes, unless the user asked for something else, such as a pull request instead of a merge. It makes no other merge.
 
 ## 7. Verify the result yourself
 
-Before the recap, in the worktree, on the final `HEAD`:
+Before the merge, in the worktree, on the final `HEAD`:
 
 1. Run the repository's full checks and compare them with the baseline of the test plan. Report a red check as red: do not present the feature as done.
 2. Check that every case of the test plan has its test, or a reason you accepted for its absence.
@@ -205,15 +205,61 @@ Before the recap, in the worktree, on the final `HEAD`:
    ```
 
    If one slipped in and the commits are still local, reword them. If they were pushed, tell the user instead of rewriting published history.
-5. Check that the run holds no shared resource:
+
+## 8. Merge into develop
+
+The feature is finished when `develop` holds it in the main checkout of the repository, where the user and the next runs start from. Once the checks of section 7 pass, merge it there yourself. The main checkout is the one place this run shares with the other runs and with whoever else works on the repository, so the merge follows rules that keep it from mixing with their work. The main checkout is the first entry of `git -C <worktree path> worktree list`.
+
+1. **Bring the feature up to date with `develop`.** Other runs may have merged into `develop` since the base commit. If `git -C <worktree path> merge-base --is-ancestor develop HEAD` fails, merge `develop` into the feature branch, in the worktree:
 
    ```bash
-   bash ${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh list --run <worktree path>
+   git -C <worktree path> merge --no-edit develop
    ```
 
-   For each lock still listed, stop what was left running on the resource and release it under the agent name the list shows. A lock left behind makes every other run that needs the resource wait five minutes and then ask its user.
+   Use a merge, not a rebase. A merge keeps the reviewed commits as they are and puts any conflict resolution in one commit that can be reviewed. If the merge stops on conflicts, leave the worktree as Git left it. Then run a round of the loop of section 5: the developer resolves the conflicts and concludes the merge with `git commit --no-edit`, and the test verification and both reviews follow, because a resolution is code nobody has reviewed. Then make the `develop` commit you merged the new `<base>`, so that `<base>..HEAD` shows the feature alone on top of the current `develop`. Then run section 7 again, because changes that merge without conflicts can still break each other.
+2. **Allocate the main checkout.** Without the lock, two runs that finish together would merge into the same checkout at the same moment.
 
-## 8. Recap
+   ```bash
+   bash ${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh acquire --run <worktree path> --agent orchestrator --purpose "merge feature/<slug> into develop" checkout-<repository>
+   ```
+
+   `<repository>` is the name of the main checkout's directory, written as [references/shared-resources.md](references/shared-resources.md) says. Hold the lock only for steps 3 and 4.
+3. **Check the main checkout before you touch it.** All three must hold:
+   - `develop` is checked out there: `git -C <main checkout> symbolic-ref --short HEAD` prints `develop`.
+   - The main checkout has no changes to tracked files, which also reveals a merge or a cherry-pick left half done: `git -C <main checkout> status --porcelain --untracked-files=no` prints nothing.
+   - `develop` has not moved since step 1: `git -C <worktree path> merge-base --is-ancestor develop HEAD` succeeds.
+
+   If `develop` has moved, another run merged in the meantime. Release the lock and go back to step 1.
+
+   If the main checkout is on another branch or has changes, release the lock and ask the user, naming the branch or the changed files. Do not switch, stash, commit, reset or discard anything there: that work is not the run's, and it may be another agent's work in progress. The user may clean the checkout and let you go on, or make the merge themselves.
+4. **Merge, then release.**
+
+   ```bash
+   git -C <main checkout> merge --no-ff --no-edit feature/<slug>
+   ```
+
+   `--no-ff` keeps the feature visible as one merge in the history of `develop`, as Gitflow does. `develop` is already part of the feature, so the merge cannot conflict, and `develop` ends up with exactly the tree on which the checks of section 7 passed. Use the repository's message convention for merges if it has one, otherwise the default message.
+
+   The merge may not complete, for example because of a hook, signing, or an untracked file in the way. If `git -C <main checkout> rev-parse -q --verify MERGE_HEAD` then shows a merge in progress, run `git -C <main checkout> merge --abort`, so that the checkout is as you found it. Then release the lock and tell the user what stopped the merge.
+
+   Release the lock as soon as the merge is done, and record the merge commit:
+
+   ```bash
+   bash ${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh release --run <worktree path> --agent orchestrator checkout-<repository>
+   git -C <main checkout> rev-parse --short HEAD
+   ```
+
+The merge stays on this machine. Pushing `develop` follows the rule of section 6.
+
+## 9. Recap
+
+Before writing it, check that the run holds no shared resource:
+
+```bash
+bash ${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh list --run <worktree path>
+```
+
+For each lock still listed, stop what was left running on the resource and release it under the agent name the list shows. A lock left behind makes every other run that needs the resource wait five minutes and then ask its user.
 
 Read [references/report-guidelines.md](references/report-guidelines.md) and write the recap by those rules, in the language the user wrote the request in. The recap is a message to the user, so it follows their language, unlike what was produced in the repository. Keep identifiers, commands, file paths, requirement IDs and commit subjects as they are.
 
@@ -224,6 +270,15 @@ Cover what applies, in the smallest structure that works:
 - **Decisions and trade-offs** a maintainer needs: why this design and not the obvious alternative.
 - **What the reviews changed**: the findings that mattered and how they were resolved, the ones left open and why.
 - **Verification**: the checks that ran and their result against the baseline, the planned tests that were not implemented and why, and what could not be verified here.
-- **State of the repository**: the path of the worktree and its branch, the commits (short hash and subject), whether the run created `develop`, and what remains to do: the merge into `develop` with `--no-ff`, the push, the follow-ups, and the removal of the worktree once the branch is merged (`git worktree remove <worktree path>`), which also deletes the dependencies and the local files the setup put in it.
+- **State of the repository**:
+  - the path of the worktree and its branch;
+  - the commits, with short hash and subject;
+  - whether the run created `develop`;
+  - the merge into `develop`: its commit and the main checkout it was made in, or, if it was not made, why and the command that makes it;
+  - what remains to do:
+    - the push;
+    - the follow-ups;
+    - the setup commands in the main checkout, if the feature changed dependencies or generated files;
+    - the removal of the worktree and of the merged branch (`git worktree remove <worktree path>`, then `git branch -d feature/<slug>`). Removing the worktree also deletes the dependencies and the local files the setup put in it.
 
 Do not narrate the process round by round. The reader wants the state of the feature and what to decide next. A small feature gets a few paragraphs.
