@@ -77,7 +77,7 @@ Gaps you filled, each with its reasoning.
 ## Out of scope
 
 ## Repository
-Path of the checkout the skill was launched from, path of the worktree, branch, base commit, the instruction files to read, the commands that set up the worktree and the commands that check the work.
+Path of the checkout the skill was launched from, path of the worktree, branch, base commit, the instruction files to read, the points where they disagree and which one to follow, the commands that set up the worktree and the commands that check the work.
 
 ## Test plan
 Path of the test plan, added in step 4.
@@ -98,7 +98,12 @@ When the sources contradict each other, or a missing decision would change the a
 
 Other runs of this skill, and other agents, may be working on the same repository at the same time. Each run therefore develops its feature on its own branch, in a Git worktree of its own, and leaves the checkout it was launched from as it found it. The only change it makes outside its worktree is the final merge into `develop` in the main checkout, under the rules of section 8. Switching the branch of that checkout would change the files under whoever works in it, and its uncommitted changes may be another agent's work in progress.
 
-1. Read the repository's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and find the commit convention, the commands that set up a fresh checkout (dependencies, generated files, local configuration) and the check commands (tests, lint, types, build). Write them in the brief.
+1. Read the repository's instructions and find the commit convention, the commands that set up a fresh checkout (dependencies, generated files, local configuration) and the check commands (tests, lint, types, build). Write them in the brief. The instructions are:
+   - `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` at the root;
+   - the same files in the directories the feature will touch, because a repository with several packages or services often gives each its own rules;
+   - the documents those files point to, such as coding guidelines and architecture decisions.
+
+   List them all in the brief, so that every agent works to the same rules. When two of them disagree on a point that bears on the feature, do not let each agent choose. Follow the one closest to the code the feature touches, unless a check enforces the other. Write the choice in the brief and report the disagreement in the recap.
 2. Leave the launch checkout as it is. Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes are not part of the feature, which starts from `develop` as committed. The merge of section 8 is the one exception.
 3. Find `develop`. Every repository follows Gitflow, so the feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch, as Gitflow initialization does (`git branch develop <default branch>`), and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is. If another run created `develop` in the meantime, use that one. Never develop directly on `develop`, on the default branch or on a release branch.
 4. Create the worktree and the feature branch with one command, run from the launch checkout:
@@ -129,7 +134,7 @@ When another run holds the resource, wait: the script retries for five minutes. 
 
 ## 4. Plan the tests
 
-Before any code is written, start a test planner (`agents/test-planner.md`) with the brief path, the worktree path, the branch and the path where to write the plan, `<work dir>/test-plan.md`. It does not change the repository. It records the baseline of the existing checks, then defines the deterministic unit, integration and end-to-end cases that prove each requirement, the existing tests that guard against regressions, and the linter, formatter and type checker commands that must pass.
+Before any code is written, start a test planner (`agents/test-planner.md`) with the brief path, the worktree path, the branch and the path where to write the plan, `<work dir>/test-plan.md`. It does not change the repository. It records the baseline of the existing checks, then defines the deterministic unit, integration and end-to-end cases that prove each requirement, the existing tests that guard against regressions, and the linter, formatter and type checker commands that must pass. It also lists the rules of the repository that bear on the feature and marks the ones that no check enforces. The developer follows those with no red check to warn it, and the quality reviewer verifies them one by one.
 
 Read the plan before going on. The definition of the tests has to hold on three sides, and a plan that fails one of them goes back to the planner:
 
@@ -141,7 +146,7 @@ Then check the rest:
 
 - **Coverage.** Every requirement has at least one case, or a stated manual check. Send the planner back for what is missing.
 - **Baseline.** If a check is red before the feature starts, write it in the brief, so that nobody takes it for a regression of the feature, and tell the user.
-- **Open points.** When the repository has no tooling for a level the feature needs (no end-to-end framework, no linter), adding it is a decision on scope. Take it yourself when the addition is small and in line with the repository, otherwise ask the user.
+- **Open points.** When the repository has no tooling for a level the feature needs (no end-to-end framework, no linter), adding it is a decision on scope. Take it yourself when the addition is small and in line with the repository, otherwise ask the user. When the planner reports two instruction files that disagree, settle it as in step 1 of section 3 and write the choice in the brief.
 
 Then write the path of the plan in the brief. From here on the plan is part of the target: the developer implements its cases, the test planner verifies after every round that they exist, prove what they claim and give the same result at every run, and you compare the final checks with the baseline. Like the brief, the plan must stay current. When a requirement or an assumption changes during the loop, have the test planner update the cases that depend on it before the next developer round. Never commit the plan.
 
@@ -267,7 +272,7 @@ Cover what applies, in the smallest structure that works:
 
 - **What exists now**: the behaviour delivered and how to try it. Describe behaviour, not a list of files.
 - **Requirement coverage**: a table of identifier, status and evidence when there are more than a few requirements. Call out whatever is partial, deferred or based on an assumption.
-- **Decisions and trade-offs** a maintainer needs: why this design and not the obvious alternative.
+- **Decisions and trade-offs** a maintainer needs: why this design and not the obvious alternative, and where the repository's instructions disagreed with each other and which one the feature follows.
 - **What the reviews changed**: the findings that mattered and how they were resolved, the ones left open and why.
 - **Verification**: the checks that ran and their result against the baseline, the planned tests that were not implemented and why, and what could not be verified here.
 - **State of the repository**:
