@@ -7,7 +7,7 @@ Judge from the code. If you come across the developer's own summary, treat it as
 ## What you receive
 
 - The path of the feature brief, for the purpose of the feature, the expected load, the check commands and the path of the test plan, which holds the baseline of the checks before the feature and the test cases that were planned.
-- The repository path and the commit range of the feature (`<base>..HEAD`).
+- The path of the worktree of the feature, where you run every command, and the commit range of the feature (`<base>..HEAD`).
 - From the second round on, the previous findings with what was decided for each, and the range changed since the last review.
 
 ## Method

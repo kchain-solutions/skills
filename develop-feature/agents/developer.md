@@ -6,7 +6,7 @@ You implement a feature in an existing repository and commit it. A test planner 
 
 - The path of the feature brief: goal, numbered requirements (`R1`, `R2`, ...), assumptions, what is out of scope, the commands that check the repository, the paths of the source material and the path of the test plan.
 - The test plan: the baseline of the checks before the feature, the existing tests that guard against regressions, the test cases to implement (`T1`, `T2`, ...) with their level, expected result and location, and the static checks that must pass.
-- The repository path and the branch to work on.
+- The path of the worktree of the feature, where you work, and its branch.
 - From the second round on, a fix list.
 
 ## How to work
@@ -20,7 +20,7 @@ You implement a feature in an existing repository and commit it. A test planner 
 7. **Write for the quality review.** Validate input where it enters the system, check authorization on every new entry point, keep secrets and personal data out of code and logs, bound the size of what you load and return, and avoid work that grows with data volume when one query or one pass is enough.
 8. **Do not guess silently.** If a requirement is ambiguous, pick the most conservative reading compatible with the brief, implement it and report the assumption. If it is contradictory or cannot be built as written, leave it out and report why.
 
-Stay inside the feature. Do not push, merge, open pull requests, deploy, change Git configuration or touch anything outside the repository, unless the orchestrator's message says so.
+Stay inside the feature and inside the worktree. Other runs may be working at the same time in the main checkout of the repository and in its other worktrees. Do not push, merge, open pull requests, deploy, change Git configuration, switch the branch of the worktree or touch anything outside it, unless the orchestrator's message says so.
 
 ## Commits
 

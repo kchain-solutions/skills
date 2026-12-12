@@ -42,7 +42,7 @@ Collect the feature description and all the attachments: paths passed with the r
 python3 ${CLAUDE_SKILL_DIR}/scripts/extract_attachment.py --out-dir <work dir>/sources <file>...
 ```
 
-The path is this skill's own directory, the one that contains this file. Quote it if it contains spaces. `<work dir>` is a temporary directory outside the repository: the session scratchpad if there is one, otherwise a new directory from `mktemp -d`. The script needs only Python 3.9 or later and writes one Markdown file for each attachment:
+The path is this skill's own directory, the one that contains this file. Quote it if it contains spaces. `<work dir>` is a temporary directory of this run, outside the repository: a new directory from `mktemp -d`, inside the session scratchpad if there is one. Runs in parallel must not share it, because the brief and the test plan have fixed names in it. The script needs only Python 3.9 or later and writes one Markdown file for each attachment:
 
 - **Word**: headings, numbered and bulleted lists, tables, struck-through text, footnotes and review comments. Embedded images are saved next to the Markdown: read the ones that carry requirements (diagrams, mock-ups).
 - **Excel**: every sheet as a grid with cell references, values with their units, dates and percentages as displayed, formulas, merged ranges, allowed values from data validation and cell notes. Large sheets are cut at 400 rows unless `--max-rows 0` is passed.
@@ -77,7 +77,7 @@ Gaps you filled, each with its reasoning.
 ## Out of scope
 
 ## Repository
-Path, branch, base commit, the instruction files to read, the commands that check the work.
+Path of the checkout the skill was launched from, path of the worktree, branch, base commit, the instruction files to read, the commands that set up the worktree and the commands that check the work.
 
 ## Test plan
 Path of the test plan, added in step 4.
@@ -94,18 +94,34 @@ State as a requirement only what a source states. When you complete a source wit
 
 When the sources contradict each other, or a missing decision would change the architecture, the data model or behaviour visible to users, ask the user before starting: all the questions together, once. Settle everything else yourself, record it under Assumptions and go on. The user asked for the feature to be developed, not for the brief to be approved.
 
-## 3. Prepare the repository
+## 3. Prepare the worktree
 
-1. Read the repository's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and find the branching model, the commit convention and the check commands (tests, lint, types, build). Write them in the brief.
-2. Run `git status`. If there are uncommitted changes you did not make, do not stash, discard or commit them. Ask the user how to proceed.
-3. Work on a feature branch that follows the repository's model, for example `feature/<slug>` from `develop` under Gitflow. Without a stated model, create `feature/<slug>` from the current branch. Never develop directly on the default or release branch.
-4. Record the base commit (`git rev-parse HEAD`). The reviewers examine `<base>..HEAD`.
+Other runs of this skill, and other agents, may be working on the same repository at the same time. Each run therefore develops its feature on its own branch, in a Git worktree of its own, and leaves the checkout it was launched from as it found it. Switching the branch of that checkout would change the files under whoever works in it, and its uncommitted changes may be another agent's work in progress.
+
+1. Read the repository's instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) and find the commit convention, the commands that set up a fresh checkout (dependencies, generated files, local configuration) and the check commands (tests, lint, types, build). Write them in the brief.
+2. Leave the launch checkout as it is. Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes are not part of the feature, which starts from `develop` as committed.
+3. Find `develop`. Every repository follows Gitflow, so the feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch, as Gitflow initialization does (`git branch develop <default branch>`), and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is. If another run created `develop` in the meantime, use that one. Never develop directly on `develop`, on the default branch or on a release branch.
+4. Create the worktree and the feature branch with one command, run from the launch checkout:
+
+   ```bash
+   git -C <launch checkout> worktree add -b feature/<slug> <worktree path> develop
+   ```
+
+   Place and name the worktree as the repository's existing worktrees are (`git worktree list`). Without a precedent, put it next to the main checkout, the first entry of that list, and name it `<repository>-<slug>`, where `<repository>` is the name of the main checkout's directory. The command refuses a branch or a path that already exists, so two runs cannot take the same one. If it refuses, choose another slug instead of reusing what is there, which may be another run's work.
+5. Prepare what Git does not carry. A new worktree holds only the tracked files: no installed dependencies, no generated files, no local configuration such as `.env`. Without them the baseline would record failures that are not the repository's. Before the test planner records the baseline:
+   - Run the repository's setup commands inside the worktree, with the lockfile and without updating it (for example `pnpm install --frozen-lockfile` or `uv sync --locked`). Do not copy dependency directories from another checkout: virtual environments and some packages record absolute paths and break when moved.
+   - For local configuration, list what Git ignores in the main checkout (`git -C <main checkout> ls-files --others --ignored --exclude-standard --directory`) and keep what the checks need. When the repository provides a template (`.env.example`, `config.sample.yaml`), create the file from it: a template carries no secrets. A file that holds no secrets, such as a local tool setting, can be copied.
+   - Do not copy, link or read a file that may hold secrets (`.env` and its variants, credentials, keys, tokens) unless the user asked for it. If the checks cannot run without one, ask the user and say which check needs it. A copied secret lives on in a directory nobody keeps track of, and a worktree is easily forgotten.
+   - A check that still cannot run goes into the baseline as not run, with the reason.
+6. Record the base commit (`git -C <worktree path> rev-parse HEAD`). The reviewers examine `<base>..HEAD`.
+
+From here on everything happens in the worktree: the baseline of the test plan, the development, the test verification, the reviews and the final checks. Run your commands there, and give every agent the worktree path, never the path of the launch checkout.
 
 If the directory is not a Git repository, tell the user and ask whether to initialize one.
 
 ## 4. Plan the tests
 
-Before any code is written, start a test planner (`agents/test-planner.md`) with the brief path, the repository path, the branch and the path where to write the plan, `<work dir>/test-plan.md`. It does not change the repository. It records the baseline of the existing checks, then defines the deterministic unit, integration and end-to-end cases that prove each requirement, the existing tests that guard against regressions, and the linter, formatter and type checker commands that must pass.
+Before any code is written, start a test planner (`agents/test-planner.md`) with the brief path, the worktree path, the branch and the path where to write the plan, `<work dir>/test-plan.md`. It does not change the repository. It records the baseline of the existing checks, then defines the deterministic unit, integration and end-to-end cases that prove each requirement, the existing tests that guard against regressions, and the linter, formatter and type checker commands that must pass.
 
 Read the plan before going on. The definition of the tests has to hold on three sides, and a plan that fails one of them goes back to the planner:
 
@@ -123,13 +139,13 @@ Then write the path of the plan in the brief. From here on the plan is part of t
 
 ## 5. Run the loop
 
-Start each agent with the Agent tool (Task in some versions), general-purpose type, and a short message: the role file to read, the brief, the repository, and the round-specific data below. The role files are in `${CLAUDE_SKILL_DIR}/agents/`. They carry the method and the report format, so do not repeat them in the message.
+Start each agent with the Agent tool (Task in some versions), general-purpose type, and a short message: the role file to read, the brief, the worktree path, and the round-specific data below. The role files are in `${CLAUDE_SKILL_DIR}/agents/`. They carry the method and the report format, so do not repeat them in the message.
 
-**Developer** (`agents/developer.md`). First round: brief path (which points to the test plan), repository path, branch. Later rounds: the fix list, each item with its identifier, location and what is expected. Continue the same developer agent when the harness lets you message it, since it keeps what it learned about the codebase. Otherwise start a new one with the brief and the fix list.
+**Developer** (`agents/developer.md`). First round: brief path (which points to the test plan), worktree path, branch. Later rounds: the fix list, each item with its identifier, location and what is expected. Continue the same developer agent when the harness lets you message it, since it keeps what it learned about the codebase. Otherwise start a new one with the brief and the fix list.
 
 **Test verification** (`agents/test-planner.md`, section "Verification rounds"). After every developer round, the agent that defined the tests verifies them: each planned case is implemented and asserts what was planned, the tests give the same result at every run, the checks show no regression against the baseline and no check was weakened. Continue the same test planner agent when the harness lets you message it, since it knows the plan and how the repository tests. Otherwise start a new one with the brief and the plan. Give it the range `<base>..HEAD` and, from the second round, the range changed since the last verification and the previous findings with your decision on each.
 
-**Requirements reviewer** (`agents/requirements-reviewer.md`) and **quality reviewer** (`agents/quality-reviewer.md`). Start both in the same message as the test verification, so the three run in parallel: they are independent and none of them changes the repository. Give them the brief path, the repository path and the range `<base>..HEAD`. From the second round add the range changed since the last review and the previous findings with your decision on each, so they verify the fixes and do not reopen what was rejected. Use new reviewer agents at every round, and do not pass them the developer's report.
+**Requirements reviewer** (`agents/requirements-reviewer.md`) and **quality reviewer** (`agents/quality-reviewer.md`). Start both in the same message as the test verification, so the three run in parallel: they are independent and none of them changes the repository. Give them the brief path, the worktree path and the range `<base>..HEAD`. From the second round add the range changed since the last review and the previous findings with your decision on each, so they verify the fixes and do not reopen what was rejected. Use new reviewer agents at every round, and do not pass them the developer's report.
 
 **Triage.** The test planner and the reviewers advise and you decide. Read their reports, open the code when a finding is doubtful (reviewers are wrong sometimes), then sort every finding:
 
@@ -149,7 +165,7 @@ When two findings conflict, requirements win over style, and correctness and sec
 
 After each round tell the user in a line or two where things stand: the round, the three verdicts, what goes back to the developer.
 
-Run one developer at a time. Parallel developers on one working tree overwrite each other. For a large feature, ask the developer to build it in slices, one commit for each.
+Run one developer at a time in the worktree. Parallel developers on one working tree overwrite each other. Parallel runs do not, because each has a worktree of its own. For a large feature, ask the developer to build it in slices, one commit for each.
 
 Without a tool to start agents, play the roles yourself in sequence, the test planner included, reading the role file before each pass. For the review passes, read the diff from Git as if someone else had written it.
 
@@ -163,15 +179,15 @@ The developer commits as it works, by the rules in `agents/developer.md`. In sho
 - the configured Git identity, with hooks and signing left on,
 - review fixes as new commits, so the history shows what the review changed.
 
-Do not push, merge, tag or open a pull request unless the user's request or the repository's instructions say that you do. Otherwise leave the branch as it is and say so in the recap.
+Do not push, merge, tag or open a pull request unless the user's request or the repository's instructions say that you do. Otherwise leave the branch as it is and say so in the recap. A merge into `develop` changes the checkout where `develop` is checked out, often the launch checkout: even when the merge is requested, do not make it there without the user's agreement, because that checkout may hold another agent's work.
 
 ## 7. Verify the result yourself
 
-Before the recap, on the final `HEAD`:
+Before the recap, in the worktree, on the final `HEAD`:
 
 1. Run the repository's full checks and compare them with the baseline of the test plan. Report a red check as red: do not present the feature as done.
 2. Check that every case of the test plan has its test, or a reason you accepted for its absence.
-3. Check that the working tree is clean and that only files of the feature were committed.
+3. Check that the worktree is clean and that only files of the feature were committed.
 4. Check the commit messages for signatures:
 
    ```bash
@@ -191,6 +207,6 @@ Cover what applies, in the smallest structure that works:
 - **Decisions and trade-offs** a maintainer needs: why this design and not the obvious alternative.
 - **What the reviews changed**: the findings that mattered and how they were resolved, the ones left open and why.
 - **Verification**: the checks that ran and their result against the baseline, the planned tests that were not implemented and why, and what could not be verified here.
-- **State of the repository**: branch, commits (short hash and subject), what remains to do (merge, push, follow-ups).
+- **State of the repository**: the path of the worktree and its branch, the commits (short hash and subject), whether the run created `develop`, and what remains to do: the merge into `develop` with `--no-ff`, the push, the follow-ups, and the removal of the worktree once the branch is merged (`git worktree remove <worktree path>`), which also deletes the dependencies and the local files the setup put in it.
 
 Do not narrate the process round by round. The reader wants the state of the feature and what to decide next. A small feature gets a few paragraphs.

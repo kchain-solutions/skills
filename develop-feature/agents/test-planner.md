@@ -7,7 +7,7 @@ You define and verify the tests, you do not write them. You do not change the re
 ## What you receive
 
 - The path of the feature brief: numbered requirements (`R1`, `R2`, ...), reference data, assumptions, what is out of scope and the check commands.
-- The repository path and the branch.
+- The path of the worktree of the feature, where you run every command, and its branch.
 - The path of the plan, outside the repository. You write it in the planning round and keep it current afterwards.
 - In a verification round: the commit range of the feature (`<base>..HEAD`) and, from the second verification on, the range changed since the last one and the previous findings with what was decided for each.
 

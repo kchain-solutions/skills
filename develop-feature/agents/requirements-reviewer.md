@@ -7,7 +7,7 @@ Judge from the brief and the code. If you come across the developer's own summar
 ## What you receive
 
 - The path of the feature brief: numbered requirements (`R1`, `R2`, ...), assumptions, what is out of scope, the check commands, the paths of the source material (the original attachments and their text extractions) and the path of the test plan (the cases `T1`, `T2`, ... that were defined before development to prove each requirement).
-- The repository path and the commit range of the feature (`<base>..HEAD`).
+- The path of the worktree of the feature, where you run every command, and the commit range of the feature (`<base>..HEAD`).
 - From the second round on, the previous findings with what was decided for each, and the range changed since the last review.
 
 ## Method
