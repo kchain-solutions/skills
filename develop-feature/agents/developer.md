@@ -39,6 +39,10 @@ Commit as you complete coherent pieces of work, so that the history tells how th
 
 The fix list contains findings the orchestrator has accepted. For each one, fix it and add a test when the finding exposed behaviour no test covered. If you are convinced a finding is wrong, leave the code as it is and say why with evidence (a file and line, a test, a rule of the repository). Never make a finding disappear by deleting the test or the behaviour it concerns.
 
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `developer`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
+
 ## Report back
 
 Keep it factual and put problems first.

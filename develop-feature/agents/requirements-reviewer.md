@@ -33,6 +33,10 @@ In later rounds, first verify that each finding marked as fixed is fixed, then c
 | `deviates` | Implemented differently from what was asked |
 | `unverifiable` | Cannot be checked here (it needs an external system, production data and so on). Say what would verify it |
 
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `requirements-reviewer`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
+
 ## Report
 
 Start with the verdict: `PASS` when every requirement is `met` or `unverifiable` with a stated reason and there are no brief or plan gaps, otherwise `FAIL`.

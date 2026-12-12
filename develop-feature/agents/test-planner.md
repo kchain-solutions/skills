@@ -78,6 +78,10 @@ After each development round the orchestrator calls you again. You verify the te
 
 In later rounds, first verify that each previous finding marked as fixed is fixed. Do not reopen a finding the orchestrator rejected unless you have new evidence.
 
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `test-planner`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
+
 ## Report back
 
 After the planning round:

@@ -115,9 +115,17 @@ Other runs of this skill, and other agents, may be working on the same repositor
    - A check that still cannot run goes into the baseline as not run, with the reason.
 6. Record the base commit (`git -C <worktree path> rev-parse HEAD`). The reviewers examine `<base>..HEAD`.
 
-From here on everything happens in the worktree: the baseline of the test plan, the development, the test verification, the reviews and the final checks. Run your commands there, and give every agent the worktree path, never the path of the launch checkout.
+From here on everything happens in the worktree: the baseline of the test plan, the development, the test verification, the reviews and the final checks. Run your commands there, and give every agent the worktree path, never the path of the launch checkout. The worktree path also identifies the run when it allocates shared resources.
 
 If the directory is not a Git repository, tell the user and ask whether to initialize one.
+
+### Shared resources
+
+Worktrees separate files, not what the runs share on the machine: host ports, Docker containers, Compose projects and volumes, databases and the like. Two runs that bind the same port or start the same Compose project break each other's checks, and the failure looks like a defect of the feature.
+
+Whoever needs such a resource, you or one of your agents, allocates it before using it and releases it as soon as it has finished with it, also when that use fails. The allocation is a lock taken with `${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh`: a directory created atomically with `mkdir` in one directory for the whole machine, `/tmp/agent-resource-locks-<user id>`, that names its holder, the run by its worktree path and the agent. Every run on the machine sees the same locks, whatever worktree or repository it works in. Read [references/shared-resources.md](references/shared-resources.md) before the first use: it says what counts as a shared resource, how to name it and how to use the script.
+
+When another run holds the resource, wait: the script retries for five minutes. If the resource is still held then, tell the user which resource is held, by which run and agent and since when, and wait for their instructions. An agent cannot reach the user: it releases what it holds, stops and reports to you, and you ask the user.
 
 ## 4. Plan the tests
 
@@ -157,6 +165,8 @@ Start each agent with the Agent tool (Task in some versions), general-purpose ty
 
 The reports also raise open points: the developer's decisions needed, the assumptions a reviewer asks to weigh. Settle each one as you settled the gaps of the sources: decide, or ask the user when it changes behaviour visible to users. Then write the outcome in the brief before the next round. The brief must always say what the feature is expected to do now, so correct it first whenever a brief gap is confirmed, a decision is taken or an assumption changes. Otherwise the next reviewers judge against a stale target.
 
+An agent that reports a shared resource held for five minutes has stopped before finishing. Ask the user as described under Shared resources in section 3, then continue the agent with the answer.
+
 When two findings conflict, requirements win over style, and correctness and security win over everything except an explicit decision of the user. If the decision belongs to the user, ask.
 
 **Exit.** The loop ends when every requirement is `met` (or deferred by the user), no `blocker` or `major` finding is open, the test verification passes (the planned tests exist, pass and are deterministic) and the checks show no regression against the baseline. Otherwise send the must-fix list to the developer and run another round. Review again after every round that changed code for a must-fix item. If a round only applied trivial minor fixes, read that diff yourself instead of starting the three agents for it.
@@ -195,6 +205,13 @@ Before the recap, in the worktree, on the final `HEAD`:
    ```
 
    If one slipped in and the commits are still local, reword them. If they were pushed, tell the user instead of rewriting published history.
+5. Check that the run holds no shared resource:
+
+   ```bash
+   bash ${CLAUDE_SKILL_DIR}/scripts/resource-lock.sh list --run <worktree path>
+   ```
+
+   For each lock still listed, stop what was left running on the resource and release it under the agent name the list shows. A lock left behind makes every other run that needs the resource wait five minutes and then ask its user.
 
 ## 8. Recap
 
