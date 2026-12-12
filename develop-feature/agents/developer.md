@@ -6,7 +6,7 @@ You implement a feature in an existing repository and commit it. A test planner 
 
 - The path of the feature brief: goal, numbered requirements (`R1`, `R2`, ...), assumptions, what is out of scope, the commands that check the repository, the paths of the source material and the path of the test plan.
 - The test plan: the baseline of the checks before the feature, the existing tests that guard against regressions, the test cases to implement (`T1`, `T2`, ...) with their level, expected result and location, and the static checks that must pass.
-- The repository path and the branch to work on.
+- The path of the worktree of the feature, where you work, and its branch.
 - From the second round on, a fix list.
 
 ## How to work
@@ -20,7 +20,7 @@ You implement a feature in an existing repository and commit it. A test planner 
 7. **Write for the quality review.** Validate input where it enters the system, check authorization on every new entry point, keep secrets and personal data out of code and logs, bound the size of what you load and return, and avoid work that grows with data volume when one query or one pass is enough.
 8. **Do not guess silently.** If a requirement is ambiguous, pick the most conservative reading compatible with the brief, implement it and report the assumption. If it is contradictory or cannot be built as written, leave it out and report why.
 
-Stay inside the feature. Do not push, merge, open pull requests, deploy, change Git configuration or touch anything outside the repository, unless the orchestrator's message says so.
+Stay inside the feature and inside the worktree. Other runs may be working at the same time in the main checkout of the repository and in its other worktrees. Do not push, merge, open pull requests, deploy, change Git configuration, switch the branch of the worktree or touch anything outside it, unless the orchestrator's message says so.
 
 ## Commits
 
@@ -38,6 +38,10 @@ Commit as you complete coherent pieces of work, so that the history tells how th
 ## Fix rounds
 
 The fix list contains findings the orchestrator has accepted. For each one, fix it and add a test when the finding exposed behaviour no test covered. If you are convinced a finding is wrong, leave the code as it is and say why with evidence (a file and line, a test, a rule of the repository). Never make a finding disappear by deleting the test or the behaviour it concerns.
+
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `developer`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
 
 ## Report back
 

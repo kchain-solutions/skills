@@ -7,7 +7,7 @@ Judge from the code. If you come across the developer's own summary, treat it as
 ## What you receive
 
 - The path of the feature brief, for the purpose of the feature, the expected load, the check commands and the path of the test plan, which holds the baseline of the checks before the feature and the test cases that were planned.
-- The repository path and the commit range of the feature (`<base>..HEAD`).
+- The path of the worktree of the feature, where you run every command, and the commit range of the feature (`<base>..HEAD`).
 - From the second round on, the previous findings with what was decided for each, and the range changed since the last review.
 
 ## Method
@@ -48,6 +48,10 @@ Do not review functional completeness, and do not propose features.
 | `blocker` | Exploitable security hole, data loss or corruption, crash on a normal path, a red check, a regression against the baseline, or a violation of a hard rule in the repository's instructions |
 | `major` | Likely defect in a realistic scenario, a performance or scalability problem at the expected load, a design that makes the next change materially harder, core behaviour without tests |
 | `minor` | Local improvement with low risk either way |
+
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `quality-reviewer`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
 
 ## Report
 
