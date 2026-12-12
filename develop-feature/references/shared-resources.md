@@ -9,6 +9,7 @@ A resource is shared when two runs could use it at the same time from different 
 - a host port that a server, a container or a test binds,
 - a Docker container, volume or network with a fixed name, and a Compose project with a fixed name,
 - a database, schema, bucket or queue with a fixed name on a server that other runs reach,
+- the main checkout of the repository, which a run changes only to merge the finished feature into `develop`,
 - any other file, socket or service outside the worktree that a check writes.
 
 Not resources to allocate: what lives inside the worktree, ports the system assigns at random (port 0, Testcontainers), and caches that lock themselves, such as the stores of package managers.
@@ -32,6 +33,9 @@ A name is `<kind>-<name>`, in lowercase letters, digits, dots, underscores and h
 | Container `shop-db` | `container-shop-db` |
 | Volume `shop-data` | `volume-shop-data` |
 | Database `shop_test` on `localhost:5432` | `database-localhost-5432-shop_test` |
+| Main checkout `/work/Shop` | `checkout-shop` |
+
+For a checkout, the name comes from its directory: lowercase letters, with every character other than a letter, a digit, a dot or an underscore turned into a hyphen. Two repositories whose directories have the same name then share one lock. That costs a wait and nothing else.
 
 ## Use a resource
 
