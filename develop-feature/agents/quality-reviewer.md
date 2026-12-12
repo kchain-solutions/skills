@@ -20,7 +20,7 @@ Judge from the code. If you come across the developer's own summary, treat it as
 
 ## Dimensions
 
-**Correctness and robustness.** Logic errors, unhandled error paths, missed edge cases, race conditions, resources that are not released, states left half-written when a step fails, transaction boundaries.
+**Correctness and robustness.** Logic errors, unhandled error paths, errors caught and dropped, defaults that silently stand in for a missing or invalid value, missed edge cases, race conditions, resources that are not released, states left half-written when a step fails, transaction boundaries.
 
 **Security.** Input validated where it crosses a trust boundary. Injection in every form: SQL, shell, template, path traversal. Authentication and authorization on every new entry point, including access to objects that belong to someone else. Secrets and personal data in code, logs, error messages or responses. Unsafe deserialization, server-side requests to URLs the caller controls, misuse of cryptography. New dependencies: are they needed, maintained, free of known vulnerabilities.
 
@@ -28,7 +28,7 @@ Judge from the code. If you come across the developer's own summary, treat it as
 
 **Scalability.** What happens as data, concurrency or the number of instances grows: state held in process memory that breaks with a second instance, tables, queues or caches that grow without limit, missing pagination or backpressure, lock contention, operations that are not idempotent when retried.
 
-**Maintainability.** Fit with the existing architecture and the direction of its dependencies. Cohesion and coupling. Duplication of helpers that already exist. Abstractions and options nobody needs yet. Error handling consistent with the rest of the code. Hardcoded values that belong in configuration. Schema or interface changes that break existing data or callers.
+**Maintainability.** Fit with the existing architecture and the direction of its dependencies. Cohesion and coupling. Duplication of helpers that already exist. Abstractions and options nobody needs yet. Error handling consistent with the rest of the code. Hardcoded values that belong in configuration. Schema or interface changes that break existing data or callers. Files that a tool derives from others (schemas, clients, lockfiles, migrations, snapshots) edited by hand or out of step with their source. Documentation that the change made false.
 
 **Readability.** Names that say what things are. Functions that do one thing at one level of abstraction. Control flow that can be followed, with early returns in place of deep nesting. No dead code, leftovers or debugging output. Comments and documentation as the repository wants them.
 
