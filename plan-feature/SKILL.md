@@ -145,11 +145,11 @@ Start each agent with the Agent tool (Task in some versions), general-purpose ty
 python3 ${CLAUDE_SKILL_DIR}/scripts/check_documents.py <document folder>
 ```
 
-It verifies what a program can verify: the structure of the three documents, the IDs, the EARS syntax, an acceptance case and a check for each requirement, a procedure for each manual check, no placeholder left, and a spec that nobody marked as validated. An error goes back to the writer before the review, because a reviewer should not spend its attention on what a script finds.
+It needs only Python 3.9 or later. It verifies what a program can verify: the structure of the three documents, the IDs, the EARS syntax, an acceptance case and a check for each requirement, a procedure for each manual check, no placeholder left, and a spec that nobody marked as validated. An error goes back to the writer before the review, because a reviewer should not spend its attention on what a script finds.
 
 **Adversarial reviewer** (`agents/adversarial-reviewer.md`). Give it the document folder, the path of the brief and the path of the worktree. Do not pass it the writer's report: a reviewer told what was intended tends to confirm it. From the second round on, add the previous findings with your decision on each, so that it verifies the fixes and does not reopen what was rejected. Use a new reviewer agent at every round.
 
-**Triage.** The agents advise and you decide. Read the reports, open the documents, the sources and the code when a finding is doubtful (reviewers are wrong sometimes), then sort every finding and every question:
+**Triage.** The agents advise and you decide. The format the documents must have is in [references/templates.md](references/templates.md), and the rules for what goes inside them in [references/writing-rules.md](references/writing-rules.md). The agents work from both, so read them before the first triage: a finding often turns on one of their rules. Read the reports, open the documents, the sources and the code when a finding is doubtful (reviewers are wrong sometimes), then sort every finding and every question:
 
 | Decision | Applies to |
 | --- | --- |
