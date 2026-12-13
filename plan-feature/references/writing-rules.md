@@ -4,6 +4,8 @@ The intent and the spec have two readers. A reviewer has to validate them quickl
 
 Seven rules serve both readers. [templates.md](templates.md) gives the format they are written in.
 
+Contents: the seven rules, then [What can go wrong](#what-can-go-wrong), [Questions for the author](#questions-for-the-author) and [Prose](#prose).
+
 ## 1. Write only what the repository does not say
 
 The documents hold decisions, the perimeter of the change, constraints and the definition of done. The build agent reads everything else from the code, and reads it more accurately than a summary would tell it. Before writing a sentence, ask whether the agent would find it by reading the repository. If it would, leave it out, and where it helps point to the file.

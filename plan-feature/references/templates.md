@@ -6,6 +6,8 @@ The documents of one change live in one folder as `intent.md`, `spec.md` and `qa
 
 `scripts/check_documents.py` verifies everything on this page that a program can verify. A draft is finished only when it reports no error.
 
+Contents: [Who fills what](#who-fills-what), [Intent](#intent), [Spec](#spec), [QA guide](#qa-guide).
+
 ## Who fills what
 
 | Part | Filled by | When |
