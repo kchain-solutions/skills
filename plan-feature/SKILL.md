@@ -81,15 +81,17 @@ If the request leaves unclear what the change is for, ask that in the same messa
 
 The documents are versioned with the code they specify. They are therefore written on the branch of the feature, in a Git worktree of its own, so that the spec becomes the first commit of the pull request and the checkout the skill was launched from stays as it was. The rules are those of `/develop-feature`, which later builds in the same worktree and on the same branch.
 
+Other runs of this skill, runs of `/develop-feature` and other agents may be working on the same repository at the same time. A worktree and a branch of its own are what keep this run apart from them. Every file it writes is inside its worktree or its work directory. The one thing it shares with the others is the Git repository, where it creates one branch and one worktree and touches nothing else: every other worktree and branch stays as it is. Planning runs no checks, so it needs no port, container or database, and no lock.
+
 1. **Leave the launch checkout as it is.** Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes may be someone's work in progress, and they are not part of the feature.
-2. **Find `develop`.** The feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch (`git branch develop <default branch>`) and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is.
+2. **Find `develop`.** The feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch (`git branch develop <default branch>`) and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is. If the command fails because the branch exists, another run created `develop` in the meantime: use that one.
 3. **Create the worktree and the branch** with one command, run from the launch checkout:
 
    ```bash
    git -C <launch checkout> worktree add -b feature/<slug> <worktree path> develop
    ```
 
-   `<slug>` is a short name of the change in English, in kebab-case. Place and name the worktree as the repository's existing worktrees are (`git worktree list`). Without a precedent, put it beside the main checkout, the first entry of that list, and name it `<repository>-<slug>`, where `<repository>` is the name of the main checkout's directory. The command refuses a branch or a path that already exists. If it refuses, choose another slug: what is there may be another run's work.
+   `<slug>` is a short name of the change in English, in kebab-case. Place and name the worktree as the repository's existing worktrees are (`git worktree list`). Without a precedent, put it beside the main checkout, the first entry of that list, and name it `<repository>-<slug>`, where `<repository>` is the name of the main checkout's directory. The command refuses a branch that already exists, so of two runs that pick the same slug at the same moment exactly one gets it. If it refuses, choose another slug: what is there may be another run's work. If Git answers that another process holds a lock on the repository, another run is writing to it: wait a moment and run the command again.
 4. **Record the base commit** (`git -C <worktree path> rev-parse HEAD`).
 5. **Do not set the worktree up.** No dependencies, no generated files, no `.env`. Planning runs no checks, and `/develop-feature` prepares the worktree when the build starts.
 6. **Choose the document folder.** Use the place the repository's instruction files or its existing documents of this kind designate. Otherwise `specs/<slug>/` at the root of the worktree. Ask the user instead when `specs/` already holds something else (in some stacks it holds tests), when Git ignores the folder (`git -C <worktree path> check-ignore -q <folder>`), or when the instructions forbid documents of this kind in the tree: the documents are meant to be committed.
@@ -211,7 +213,7 @@ Do not narrate the rounds. The reader wants the state of the plan and what to de
 
 A plan comes back: the reviewer commented on the spec, the open questions got their answers, or the request changed. The input then names the folder of the three documents, on a feature branch that an earlier run prepared.
 
-1. Read the three documents and the new input. Find the worktree that holds the folder (`git worktree list`) and work there. Do not create another branch.
+1. Read the three documents and the new input. Find the worktree that holds the folder (`git worktree list`) and work there. Do not create another branch. If the branch holds commits or changes outside the document folder, a build has started from this plan, perhaps in a run that is still working: tell the user and ask before you change the documents under it.
 2. Write a new planning brief: the request is the new input, the documents are the starting point, and the answers and comments go under Answers of the author.
 3. Run the loop of section 5 from the writer's later rounds. The IDs stay stable: a new requirement takes the next free number, and a deleted one takes its ID with it.
 4. A revised spec is a draft. If the spec was validated, the writer sets `Status: draft` and puts the Validation line back as the template has it, because the validation covered a text that no longer exists. Say so in the hand-over.
