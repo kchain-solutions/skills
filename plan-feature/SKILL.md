@@ -26,6 +26,10 @@ The roles are separate for a reason. Whoever wrote a requirement reads it with t
 
 The skill drafts, and validation stays with people. It never sets a spec to `validated`, never fills its Validation line and never confirms the approval class. It also never commits, stages, pushes or opens a pull request: the person who validates the documents commits them.
 
+## Keep these instructions in view
+
+The conversation may be summarized along the way. After a summary only the first part of this file may still be in front of you, and the file is not read again by itself. Its sections are, in order: Start by asking for the feature, 1. Read the request and every attachment, 2. Settle the size limit, 3. Prepare the branch and the worktree, 4. Write the planning brief, 5. Run the loop, 6. Verify the result yourself, 7. Hand over, and Revising documents that already exist. Before you start a section whose text you no longer have, read it again from `${CLAUDE_SKILL_DIR}/SKILL.md`.
+
 ## Start by asking for the feature
 
 The usual flow is: the user launches the skill, the skill asks for the input, the user provides it.
