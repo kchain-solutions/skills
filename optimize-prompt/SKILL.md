@@ -36,6 +36,7 @@ Decide where the prompt will run, because it determines how context is carried:
 
 - **A coding agent in this repository on this branch.** Assume this when the prompt is about the codebase and the user says nothing else. The agent can read files, so reference them by path and symbol instead of pasting code, and do not copy rules from instruction files it loads by itself.
 - **A model without access to the repository** (a chat, an API call, another tool). Everything it needs must be inside the prompt, so inline the minimal excerpts and the rules that apply.
+- **`/plan-feature` or `/develop-feature`.** Assume this when the user says the prompt is the request for one of them. Both work in a new Git worktree created from `develop` as committed, not on this branch, so the build sees neither the commits that only this branch has nor the uncommitted changes. Ground the prompt in `develop`: name only files and symbols that exist there (`git cat-file -e develop:<path>`, `git grep <symbol> develop`). When the request depends on work that `develop` does not hold, do not write it into the prompt as if it were there: say in the notes which commits and which files it is, and that it has to reach `develop` before the build. Both skills take a request in plain words: what to build and why, the constraints and what is out of scope. For `/plan-feature`, add the size limit of the pull request when the user gave one, because it asks for it.
 
 If the user names the destination or the target model, follow that.
 
