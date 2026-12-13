@@ -137,15 +137,22 @@ if [ -n "$base_arg" ]; then
   fork=$(git merge-base "$base_sha" HEAD 2>/dev/null) || fork=""
   base_name=$base_arg
 elif [ "$is_trunk" = no ]; then
+  # The base is the trunk with the fewest commits between it and HEAD. A branch that has no
+  # commit of its own yet is 0 commits ahead of the trunk it was created from, so 0 counts:
+  # skipping it would pick a trunk further back and list that trunk's commits as the branch's.
+  # Between two trunks at the same distance, the one whose tip is nearer to HEAD wins.
   best=""
+  best_behind=""
   for name in $trunk_names; do
     for ref in "refs/heads/$name" $(for r in $remotes; do printf 'refs/remotes/%s/%s ' "$r" "$name"; done); do
       sha=$(git rev-parse --verify --quiet "$ref^{commit}") || continue
       ahead=$(git rev-list --count "$sha..HEAD" 2>/dev/null) || continue
-      [ "$ahead" -gt 0 ] || continue
       candidate_fork=$(git merge-base "$sha" HEAD 2>/dev/null) || continue
-      if [ -z "$best" ] || [ "$ahead" -lt "$best" ]; then
+      candidate_behind=$(git rev-list --count "HEAD..$sha" 2>/dev/null) || continue
+      if [ -z "$best" ] || [ "$ahead" -lt "$best" ] ||
+        { [ "$ahead" -eq "$best" ] && [ "$candidate_behind" -lt "$best_behind" ]; }; then
         best=$ahead
+        best_behind=$candidate_behind
         fork=$candidate_fork
         base_name=${ref#refs/heads/}
         base_name=${base_name#refs/remotes/}
@@ -160,6 +167,7 @@ if [ -n "$fork" ]; then
   printf 'base:            %s\n' "$base_name"
   printf 'fork point:      %s  %s\n' "${fork:0:10}" "$(git log -1 --format='%ad  %s' --date=short "$fork")"
   printf 'commits on the branch since the fork point: %s\n' "$ahead"
+  [ "$ahead" -gt 0 ] || printf 'the branch has no commit of its own: only the uncommitted changes below, if any, belong to it\n'
   [ "$behind" -eq 0 ] || printf 'commits on %s that the branch does not have: %s\n' "$base_name" "$behind"
 elif [ "$is_trunk" = yes ]; then
   printf 'none: %s is a trunk branch, so the recent history is shown instead\n' "$branch"
