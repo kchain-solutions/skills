@@ -16,6 +16,10 @@ The roles are separate agents for a reason. Whoever wrote the code reads it with
 
 The test plan comes first for a similar reason. Tests designed by whoever writes the code tend to prove the code that was written, not the feature that was asked for. A plan drawn from the requirements beforehand gives the developer a target to build against, and makes an error or a regression visible as soon as it appears. The agent that defined the tests also verifies them after every development round, because it knows what each test was meant to prove.
 
+## Keep these instructions in view
+
+A run is long, and the conversation may be summarized along the way. After a summary only the first part of this file may still be in front of you, and the file is not read again by itself. Its sections are, in order: Start by asking for the feature, 1. Read the request and every attachment, 2. Write the feature brief, 3. Prepare the worktree, 4. Plan the tests, 5. Run the loop, 6. Commits, 7. Verify the result yourself, 8. Merge into develop, 9. Recap. Before you start a section whose text you no longer have, read it again from `${CLAUDE_SKILL_DIR}/SKILL.md`. The last sections are the ones a summary cuts, and they hold the rules for the merge.
+
 ## Start by asking for the feature
 
 The usual flow is: the user launches the skill, the skill asks for the input, the user provides it.
