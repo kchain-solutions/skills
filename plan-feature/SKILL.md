@@ -77,7 +77,7 @@ If the request leaves unclear what the change is for, ask that in the same messa
 
 ## 3. Prepare the branch and the worktree
 
-The documents are versioned with the code they specify. They are therefore written on the branch of the feature, in a Git worktree of its own, so that the spec becomes the first commit of the pull request and the checkout the skill was launched from stays as it was. The rules are those of `/develop-feature`, which later builds in the same worktree.
+The documents are versioned with the code they specify. They are therefore written on the branch of the feature, in a Git worktree of its own, so that the spec becomes the first commit of the pull request and the checkout the skill was launched from stays as it was. The rules are those of `/develop-feature`, which later builds in the same worktree and on the same branch.
 
 1. **Leave the launch checkout as it is.** Do not switch its branch, and do not stash, discard, commit or edit anything in it. Its uncommitted changes may be someone's work in progress, and they are not part of the feature.
 2. **Find `develop`.** The feature branch is `feature/<slug>` from `develop`. If there is no local `develop` but the remote has one, create the local branch from it (`git branch develop origin/develop`). If neither exists, create `develop` from the default branch (`git branch develop <default branch>`) and tell the user. `git branch` does not check the branch out, so the launch checkout stays where it is.
@@ -199,7 +199,7 @@ Read `${CLAUDE_SKILL_DIR}/../develop-feature/references/report-guidelines.md` an
   git -C <worktree path> commit -m "Add the intent, spec and QA guide of <change>"
   ```
 
-- **How to start the build**: the `/develop-feature` command of [references/handoff.md](references/handoff.md), filled in with absolute paths. Say in one sentence that its rules reach `/develop-feature` through the command and are not enforced by it.
+- **How to start the build**: the `/develop-feature` command of [references/handoff.md](references/handoff.md), with the absolute path of the document folder. The build checks by itself that the spec is validated and that the documents are committed.
 - **The other changes of a split**, in the order to plan them.
 - **How to discard the plan**: `git -C <main checkout> worktree remove --force <worktree path>` and `git -C <main checkout> branch -D feature/<slug>`. Together they delete the documents, so say it.
 

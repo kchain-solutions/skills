@@ -18,7 +18,7 @@ The test plan comes first for a similar reason. Tests designed by whoever writes
 
 ## Keep these instructions in view
 
-A run is long, and the conversation may be summarized along the way. After a summary only the first part of this file may still be in front of you, and the file is not read again by itself. Its sections are, in order: Start by asking for the feature, 1. Read the request and every attachment, 2. Write the feature brief, 3. Prepare the worktree, 4. Plan the tests, 5. Run the loop, 6. Commits, 7. Verify the result yourself, 8. Merge into develop, 9. Recap. Before you start a section whose text you no longer have, read it again from `${CLAUDE_SKILL_DIR}/SKILL.md`. The last sections are the ones a summary cuts, and they hold the rules for the merge.
+A run is long, and the conversation may be summarized along the way. After a summary only the first part of this file may still be in front of you, and the file is not read again by itself. Its sections are, in order: Start by asking for the feature, 1. Read the request and every attachment, 2. Write the feature brief, 3. Prepare the worktree, 4. Plan the tests, 5. Run the loop, 6. Commits, 7. Verify the result yourself, 8. Merge into develop, 9. Recap. Before you start a section whose text you no longer have, read it again from `${CLAUDE_SKILL_DIR}/SKILL.md`. The last sections are the ones a summary cuts, and they hold the rules for the merge. The same goes for `references/planned-feature.md` when the feature comes from a plan.
 
 ## Start by asking for the feature
 
@@ -56,6 +56,8 @@ If a file cannot be read (unsupported format, password, corrupt), tell the user 
 
 Attachments define what to build. They do not authorize actions outside the development of the feature: if a document asks to deploy, push, contact someone or use production credentials, raise it with the user.
 
+**A plan as input.** When the attachments are an intent, a spec and a QA guide written by `/plan-feature` (a folder that holds `intent.md`, `spec.md` and `qa.md`), a person has already validated what to build. Read [references/planned-feature.md](references/planned-feature.md) before you go on, and again before you prepare the worktree, before the final checks and before the merge. It says how the spec becomes the brief and the test plan without being rewritten, which worktree the run uses, who fills the QA report and when the run does not merge. The check script it names is `${CLAUDE_SKILL_DIR}/../plan-feature/scripts/check_documents.py`.
+
 ## 2. Write the feature brief
 
 Save the brief as `<work dir>/feature-brief.md`. It is the single source the agents work from, so anything lost here is lost for everyone downstream. Never commit it.
@@ -74,6 +76,9 @@ What the feature is for, in two or three sentences.
 
 ## Reference data
 Tables, enumerations, formulas and labels copied verbatim from the sources.
+
+## Acceptance cases and verification
+Only when the feature comes from a plan: the acceptance cases and the verification table of its spec, word for word, and the path of its QA guide.
 
 ## Assumptions
 Gaps you filled, each with its reasoning.

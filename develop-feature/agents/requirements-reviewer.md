@@ -20,6 +20,7 @@ Judge from the brief and the code. If you come across the developer's own summar
 6. **Probe the edges the requirement implies**, even when it does not spell them out: empty input, the maximum, invalid input, a caller without permission, the operation repeated twice.
 7. **Look for behaviour nobody asked for.** Code that adds options, endpoints or side effects beyond the requirements is unreviewed surface the user did not request. Report it.
 8. **Weigh the assumptions.** If the implementation depends heavily on an assumption recorded in the brief and that assumption looks doubtful, say so.
+9. **When the brief comes from a validated spec**, its requirements carry the IDs and the text of the spec, constraints (`C1`, `C2`, ...) included. Trace the constraints as you trace the requirements. A requirement or a constraint that the brief rewords, renumbers or drops is a brief gap, because a person validated the spec and not the brief. A requirement whose proof the spec leaves to a manual check after the merge is `unverifiable` here: name the procedure of the QA guide that will verify it.
 
 In later rounds, first verify that each finding marked as fixed is fixed, then check the requirements touched by the new changes for regressions. Do not reopen a finding the orchestrator rejected unless you have new evidence.
 
