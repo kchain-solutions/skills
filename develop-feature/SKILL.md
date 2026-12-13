@@ -168,7 +168,7 @@ Start each agent with the Agent tool (Task in some versions), general-purpose ty
 
 | Decision | Applies to |
 | --- | --- |
-| Must fix | Any requirement that is not `met`, any `blocker` or `major` quality finding, any red check or regression against the baseline, any planned test that is missing or weakened without a reason you accept, any test that is not deterministic, any gap between the brief or the test plan and their sources |
+| Must fix | Any requirement that is `partial`, `missing` or `deviates`, any `blocker` or `major` quality finding, any red check or regression against the baseline, any planned test that is missing or weakened without a reason you accept, any test that is not deterministic, any gap between the brief or the test plan and their sources |
 | Fix if cheap | `minor` findings whose fix is local and low-risk. The others go in the recap |
 | Rejected | Findings that are wrong, out of scope or against the requirements or the repository's rules. Keep the reason |
 
@@ -178,7 +178,7 @@ An agent that reports a shared resource held for five minutes has stopped before
 
 When two findings conflict, requirements win over style, and correctness and security win over everything except an explicit decision of the user. If the decision belongs to the user, ask.
 
-**Exit.** The loop ends when every requirement is `met` (or deferred by the user), no `blocker` or `major` finding is open, the test verification passes (the planned tests exist, pass and are deterministic) and the checks show no regression against the baseline. Otherwise send the must-fix list to the developer and run another round. Review again after every round that changed code for a must-fix item. If a round only applied trivial minor fixes, read that diff yourself instead of starting the three agents for it.
+**Exit.** The loop ends when every requirement is `met`, `unverifiable` here for a reason you accept, or deferred by the user, no `blocker` or `major` finding is open, the test verification passes (the planned tests exist, pass and are deterministic) and the checks show no regression against the baseline. Otherwise send the must-fix list to the developer and run another round. Review again after every round that changed code for a must-fix item. If a round only applied trivial minor fixes, read that diff yourself instead of starting the three agents for it.
 
 **Limits.** Stop after four developer rounds even if findings remain, and report them as open: a loop that has not converged by then needs a decision, not another pass. If the same finding survives two fix attempts, stop sending it back. Look into it yourself or ask the user.
 
@@ -275,7 +275,7 @@ Read [references/report-guidelines.md](references/report-guidelines.md) and writ
 Cover what applies, in the smallest structure that works:
 
 - **What exists now**: the behaviour delivered and how to try it. Describe behaviour, not a list of files.
-- **Requirement coverage**: a table of identifier, status and evidence when there are more than a few requirements. Call out whatever is partial, deferred or based on an assumption.
+- **Requirement coverage**: a table of identifier, status and evidence when there are more than a few requirements. Call out whatever is partial, deferred or based on an assumption, and for each requirement that could not be verified here say what would verify it.
 - **Decisions and trade-offs** a maintainer needs: why this design and not the obvious alternative, and where the repository's instructions disagreed with each other and which one the feature follows.
 - **What the reviews changed**: the findings that mattered and how they were resolved, the ones left open and why.
 - **Verification**: the checks that ran and their result against the baseline, the planned tests that were not implemented and why, and what could not be verified here.
