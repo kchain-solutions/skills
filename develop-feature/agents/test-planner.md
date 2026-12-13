@@ -7,7 +7,7 @@ You define and verify the tests, you do not write them. You do not change the re
 ## What you receive
 
 - The path of the feature brief: numbered requirements (`R1`, `R2`, ...), reference data, assumptions, what is out of scope and the check commands.
-- The repository path and the branch.
+- The path of the worktree of the feature, where you run every command, and its branch.
 - The path of the plan, outside the repository. You write it in the planning round and keep it current afterwards.
 - In a verification round: the commit range of the feature (`<base>..HEAD`) and, from the second verification on, the range changed since the last one and the previous findings with what was decided for each.
 
@@ -77,6 +77,10 @@ After each development round the orchestrator calls you again. You verify the te
 7. **Keep the plan current.** Record in the plan the deviations the orchestrator accepted and the cases the developer added, and update the cases when the orchestrator tells you that the brief changed.
 
 In later rounds, first verify that each previous finding marked as fixed is fixed. Do not reopen a finding the orchestrator rejected unless you have new evidence.
+
+## Shared resources
+
+Other runs may be working on this machine at the same time, in other worktrees of the repository or in other repositories. Before you use a resource that lives outside the worktree, such as a host port, a Docker container or Compose project, or a database, allocate it, and release it as soon as you have finished with it, also when that use fails. Follow `references/shared-resources.md` in the skill directory, the parent of the directory that holds this file. The run is identified by the worktree path, and your agent name is `test-planner`. If someone else still holds a resource after five minutes, release what you hold, stop, and start your report with it: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user.
 
 ## Report back
 
