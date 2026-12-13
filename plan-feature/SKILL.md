@@ -203,7 +203,7 @@ Read `${CLAUDE_SKILL_DIR}/../develop-feature/references/report-guidelines.md` an
   git -C <worktree path> commit -m "Add the intent, spec and QA guide of <change>"
   ```
 
-- **How to start the build**: the `/develop-feature` command of [references/handoff.md](references/handoff.md), with the absolute path of the document folder. The build checks by itself that the spec is validated and that the documents are committed.
+- **How to start the build**: the `/develop-feature` command of [references/handoff.md](references/handoff.md), with the absolute path of the document folder and the language of the conversation. The build checks by itself that the spec is validated and that the documents are committed.
 - **The other changes of a split**, in the order to plan them.
 - **How to discard the plan**: `git -C <main checkout> worktree remove --force <worktree path>` and `git -C <main checkout> branch -D feature/<slug>`. Together they delete the documents, so say it.
 

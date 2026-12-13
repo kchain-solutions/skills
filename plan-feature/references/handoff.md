@@ -21,8 +21,10 @@
 
 ## The command that starts the build
 
-Give the author this command in the hand-over, with the absolute path of the document folder in place of `<folder>`. The build finds the worktree and the branch from the folder. The documents have to be validated and committed first: the build checks both and stops otherwise.
+Give the author this command in the hand-over, with the absolute path of the document folder in place of `<folder>` and the language of the conversation in place of `<language>`. The build finds the worktree and the branch from the folder. The documents have to be validated and committed first: the build checks both and stops otherwise.
 
 ```text
-/develop-feature Build the change planned in <folder>. <folder>/intent.md <folder>/spec.md <folder>/qa.md
+/develop-feature Build the change planned in <folder>. <folder>/intent.md <folder>/spec.md <folder>/qa.md Write to me in <language>.
 ```
+
+The command is in English because it is written for a skill, and `/develop-feature` answers in the language of the request. Without its last sentence the build would answer in English an author who planned the feature in another language.
