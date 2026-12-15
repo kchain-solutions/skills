@@ -104,5 +104,5 @@ python3 <check script> --stage reported <document folder>
 
 Read the class that the Validation line of the spec confirms, or Ask after an approved deviation.
 
-- **Ask.** Do not merge. A person reviews the final diff before the merge, so section 8 of `SKILL.md` is skipped and the branch stays for the pull request. In the recap give the branch, the intent as the description of the pull request, the path of the QA report and the manual checks to run after the merge.
+- **Ask.** Do not merge. A person reviews the final diff before the merge, so section 8 of `SKILL.md` is skipped and the branch stays for the pull request. Section 9 still applies: it removes the worktree and checks the branch out in the main checkout, where the person can review it. In the recap give the branch, the intent as the description of the pull request, the path of the QA report in the branch and the manual checks to run after the merge.
 - **Show and Ship.** Merge as section 8 says. For Show the review comes after the merge and before the release, so name in the recap what is left to review.
