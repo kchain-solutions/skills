@@ -9,7 +9,7 @@ A resource is shared when two runs could use it at the same time from different 
 - a host port that a server, a container or a test binds,
 - a Docker container, volume or network with a fixed name, and a Compose project with a fixed name,
 - a database, schema, bucket or queue with a fixed name on a server that other runs reach,
-- the main checkout of the repository, which a run changes only to merge the finished feature into `develop`,
+- the main checkout of the repository, which a run changes only at its end, to merge the finished feature into `develop` or to check out a branch it did not merge,
 - any other file, socket or service outside the worktree that a check writes.
 
 Not resources to allocate: what lives inside the worktree, ports the system assigns at random (port 0, Testcontainers), and caches that lock themselves, such as the stores of package managers.
@@ -70,9 +70,9 @@ When someone else still holds a resource after five minutes, `acquire` gives bac
 - **The orchestrator** tells the user which resource is held, by which run (its worktree path) and agent, since when and for what, then waits for their instructions. The user may choose to wait longer, to stop the other run, or to treat the lock as stale and have it removed with `release --force <resource>`. Only the user decides that a lock is stale: one that looks abandoned may belong to a run that is still working.
 - **An agent** cannot reach the user. It releases what it holds, stops and reports to the orchestrator: the resource, the holder as the script printed it, and the work left undone. The orchestrator asks the user and continues the agent with the answer.
 
-## Before the recap
+## Before the worktree is removed
 
-The run must hold no resource when it ends:
+The run must hold no resource when it ends. The orchestrator checks it before it removes the worktree, in section 9 of `SKILL.md`:
 
 ```bash
 bash <skill dir>/scripts/resource-lock.sh list --run <worktree path>
